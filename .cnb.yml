@@ -1,0 +1,37 @@
+# 上游同步流水线（本仓是 GitHub deepseek-ai/dsh-superagent-prototype 的 fork）。
+#
+# 上游的 .github/workflows 只在 GitHub 上生效，本仓不会因此得到任何更新，
+# 所以需要一条流水线主动把上游带回来。触发方式两种，覆盖「定期」与「随时」：
+#
+#   sync-upstream         定时，挂在 main 下（定时任务不支持 glob，必须写死分支）
+#   sync-upstream-manual  手动，挂在 $ 下（仓库级事件归位），由 .cnb/web_trigger.yml
+#                         的按钮触发，任意分支详情页都能点
+#
+# 同步逻辑收在 scripts/sync-upstream.sh：流水线只负责配好 Git 身份和回写凭据。
+# 与 .coding-ci.yaml 的分工：本文件只管上游同步，.coding-ci.yaml 保持原样。
+
+main:
+  # 每周一 00:00 UTC（北京时间 08:00）同步一次上游 main。
+  # 想改成每天一次：把表达式换成 "crontab: 0 0 * * *"。
+  "crontab: 0 0 * * 1":
+    - name: sync-upstream
+      # 上游公开时 GITHUB_TOKEN 可省。若将来上游转私有、或想提高 API 限额，
+      # 在密钥仓库里放一份 secret.yml（内含 GITHUB_TOKEN），再把下面的 imports
+      # 指向它；密钥不落盘，只在本次 fetch 生效。
+      # imports:
+      #   - https://cnb.cool/<secret-repo-slug>/-/blob/main/sync-upstream.yml
+      stages:
+        - name: sync upstream main into this repo
+          script: ./scripts/sync-upstream.sh
+      env:
+        UPSTREAM_REPO: https://github.com/deepseek-ai/dsh-superagent-prototype.git
+
+$:
+  # 仓库级事件归位在 $ 下：分支详情页的「同步上游」按钮，随时补跑一次。
+  web_trigger_sync_upstream:
+    - name: sync-upstream-manual
+      stages:
+        - name: sync upstream main into this repo
+          script: ./scripts/sync-upstream.sh
+      env:
+        UPSTREAM_REPO: https://github.com/deepseek-ai/dsh-superagent-prototype.git

@@ -1,0 +1,7 @@
+# 分支详情页的「同步上游」按钮，对应 .cnb.yml 里的 web_trigger_sync_upstream。
+# 定时任务是主路径，这个按钮用于随时补跑（比如上一次失败了，或刚想立刻对齐上游）。
+branch:
+  - buttons:
+      - name: 同步上游
+        description: 拉取 GitHub 上游 main 并合并到本仓库
+        event: web_trigger_sync_upstream
