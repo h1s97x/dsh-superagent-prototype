@@ -25,6 +25,22 @@ main:
           script: ./scripts/sync-upstream.sh
       env:
         UPSTREAM_REPO: https://github.com/deepseek-ai/dsh-superagent-prototype.git
+  push:
+    - name: sync-to-github
+      imports:
+        - https://cnb.cool/h1s97x/secret-env/-/blob/main/env.yml
+      stages:
+        - name: sync to github
+          image: tencentcom/git-sync
+          settings:
+            target_url: https://github.com/h1s97x/dsh-superagent-prototype.git
+            auth_type: https
+            username: ${GITHUB_USERNAME}
+            password: ${GITHUB_TOKEN}
+            branch: main
+            push_tags: true
+            sync_mode: rebase
+
 
 $:
   # 仓库级事件归位在 $ 下：分支详情页的「同步上游」按钮，随时补跑一次。
